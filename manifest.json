@@ -1,6 +1,6 @@
 {
   "name": "Blood Network Baraikhali",
-  "short_name": "B.N.B",
+  "short_name": "BNB",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

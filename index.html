@@ -9,8 +9,11 @@
 <meta name="apple-mobile-web-app-title" content="Blood Network">
 <link rel="apple-touch-icon" id="appleTouchIconLink" href="fav.jpeg">
 <title>Blood Network Baraikhali</title>
-<link rel="icon" type="image/x-icon" id="faviconLink" href="fav.jpeg">
+<link rel="icon" type="image/jpeg" id="faviconLink" href="fav.jpeg">
 <link rel="manifest" href="manifest.json">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<script src="../assets/js/login-guard.js"></script>
+<script src="../assets/js/bnb-core.js"></script>
 <meta name="theme-color" content="#9E1B32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1253,6 +1256,16 @@
   @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .modal { animation: none; } }
 
+  .stmtColsTitle { font-size: 12px; font-weight: 600; color: var(--ink); margin-top: 14px; }
+  .stmtColsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+  .stmtColItem {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--paper);
+    font-size: 12.5px; font-weight: 500; color: var(--ink); user-select: none;
+  }
+  .stmtColItem input { width: 16px; height: 16px; margin: 0; accent-color: var(--crimson); flex-shrink: 0; }
+  .stmtColItem.isHidden { background: var(--cream); color: var(--muted); }
+  .stmtColItem .stmtColState { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
   .statementPreviewOverlay { z-index: 50; } /* above Settings (40), below toast (60) */
   .statementPreviewModal { max-width: 760px; max-height: 94vh; display: flex; flex-direction: column; }
   .statementPreviewFrame { width: 100%; height: 68vh; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
@@ -1336,6 +1349,8 @@
     .fab { right: 32px; bottom: 32px; }
     .tableWrapper:hover { box-shadow: 0 10px 28px rgba(33,22,19,0.12); }
   }
+  /* Donor-delete access switched OFF for this admin (from the admin web) */
+  body.noDeleteAccess .deleteBtn, body.noDeleteAccess #bulkDeleteBtn { display: none !important; }
   /* ---------- v2.9: Admin team (live), blood requests ---------- */
   .adminTeamList { display: flex; flex-direction: column; max-height: 300px; overflow-y: auto; }
   .adminRow { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); }
@@ -1461,7 +1476,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <div class="appTitleBlock">
-      <div class="appTitle"><span id="appTitleText">Blood Network Baraikhali</span> <span class="appVersionBadge" id="appVersionBadge">v3.0.0 · 14-Nov-2026</span></div>
+      <div class="appTitle"><span id="appTitleText">Blood Network Baraikhali</span> <span class="appVersionBadge" id="appVersionBadge">v3.1.0 · 30-Nov-2026</span></div>
       <div class="appTagline">BNB</div>
     </div>
   </div>
@@ -1507,7 +1522,7 @@
   </div>
 </nav>
 
-<p class="credit">Development by <u>IBRAHIM KHALIL</u> | <u>v-3.0.0</u></p>
+<p class="credit">Development by <u>IBRAHIM KHALIL</u> | <u>v-3.1.0</u></p>
 
 <svg class="pulseDivider" viewBox="0 0 600 26" preserveAspectRatio="none" aria-hidden="true">
   <path d="M0,13 L200,13 L215,2 L230,23 L245,7 L258,18 L270,13 L600,13"/>
@@ -1515,14 +1530,7 @@
 
 <main>
   <section class="pageView" id="dashboardView">
-  <div class="overviewGrid">
-  <div class="groupChartCard">
-    <div class="pieChartHeader">
-      <div class="groupChartTitle">Admin Team · Live</div>
-      <span class="pieChartBadge"><span class="liveDot"></span><span id="adminOnlineBadgeText">0 online</span></span>
-    </div>
-    <div id="adminTeamList" class="adminTeamList"><div class="leaderEmpty">Loading team…</div></div>
-  </div>
+  <div class="overviewGrid" style="grid-template-columns:1fr;">
   <div class="groupChartCard">
     <div class="pieChartHeader">
       <div class="groupChartTitle">Blood Requests</div>
@@ -1603,14 +1611,10 @@
     <div id="groupChart" class="groupChart"><!-- bars inserted by JS --></div>
   </div>
 
-  <div class="overviewGrid">
+  <div class="overviewGrid" style="grid-template-columns:1fr;">
   <div class="groupChartCard">
     <div class="groupChartTitle">Top Donors</div>
     <div id="leaderList" class="leaderList"><!-- rows inserted by JS --></div>
-  </div>
-  <div class="groupChartCard">
-    <div class="groupChartTitle">Recent Activity · Live</div>
-    <div id="activityList" class="activityList"><!-- rows inserted by JS --></div>
   </div>
   </div>
   </section>
@@ -1810,6 +1814,9 @@
         </select>
       </div>
     </div>
+    <div class="stmtColsTitle">Columns in statement</div>
+    <div class="stmtColsGrid" id="statementColsGrid" role="group" aria-label="Columns in statement"></div>
+    <div class="settingsFieldHint" style="margin-top:8px;">টিক দেওয়া কলামের ডেটা পুরো দেখাবে। টিক তুলে দিলে (uncheck) ওই কলামের ডেটা <b>ab****</b> এভাবে লুকানো থাকবে। পছন্দ এই ডিভাইসে সেভ থাকে।</div>
     <div class="zoomShortcuts" style="margin-top:10px;">
       <button type="button" class="zoomChip statementPresetBtn" data-days="28">Last 28 Days</button>
       <button type="button" class="zoomChip statementPresetBtn" data-days="90">Last 90 Days</button>
@@ -1943,11 +1950,14 @@
       </div>
       <div class="profileAddField"><label class="profileAddLabel" for="deAddress">Address</label>
         <input type="text" id="deAddress" class="profileAddInput" placeholder="e.g. Baraikhali"></div>
+      <div class="profileAddField"><label class="profileAddLabel" for="deRequest">Blood Request *</label>
+        <select id="deRequest" class="profileAddInput"></select></div>
       <div class="donationEntryRow2">
         <div class="profileAddField"><label class="profileAddLabel" for="deDate">Donation Date</label>
           <input type="date" id="deDate" class="profileAddInput"></div>
         <div class="profileAddField"><label class="profileAddLabel" for="deLocation">Location</label>
-          <input type="text" id="deLocation" class="profileAddInput" placeholder="e.g. City Hospital"></div>
+          <input type="text" id="deLocation" class="profileAddInput" list="deHospitalList" maxlength="120" placeholder="Hospital name" autocomplete="off">
+          <datalist id="deHospitalList"></datalist></div>
       </div>
       <div class="profileAddBtnRow">
         <button type="button" id="donationEntryCancelBtn" class="profileCancelAddBtn">Cancel</button>
@@ -2215,6 +2225,14 @@
     </button>
     <div class="profileAddRecord isHidden" id="donorProfileAddRecord">
       <div class="profileAddRecordCard">
+        <div class="profileAddField" id="donorProfileRequestField">
+          <label class="profileAddLabel" for="donorProfileRequestSelect">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6 6.3 6 11a6 6 0 0 1-12 0c0-4.7 6-11 6-11z"/></svg>
+            Blood Request *
+          </label>
+          <select id="donorProfileRequestSelect" class="profileAddInput"></select>
+          <div class="settingsFieldHint" id="donorProfileRequestHint" style="margin-top:6px;">শুধু Active Blood Request-এর বিপরীতে ডোনেশন রেকর্ড যোগ করা যায়।</div>
+        </div>
         <div class="profileAddField">
           <label class="profileAddLabel" for="donorProfileDateInput">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -2227,7 +2245,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             Location
           </label>
-          <input type="text" id="donorProfileLocationInput" class="profileAddInput" placeholder="e.g. City Hospital, Dhaka">
+          <input type="text" id="donorProfileLocationInput" class="profileAddInput" list="donorProfileHospitalList" maxlength="120" placeholder="Hospital name" autocomplete="off">
+          <datalist id="donorProfileHospitalList"></datalist>
         </div>
         <div class="profileAddBtnRow">
           <button type="button" id="donorProfileCancelAddBtn" class="profileCancelAddBtn">Cancel</button>
@@ -2326,8 +2345,7 @@
    Firebase Console), which control who can actually read/write
    data regardless of what's visible in the source code.
    ============================================================ */
-const _cfgB64 = "eyJhcGlLZXkiOiJBSXphU3lDSDVvSEZ6dUM2cWJBalY3Y2dIV1FvcEh0R0ExODBqaVUiLCJhdXRoRG9tYWluIjoiYmxvb2QtbmV0d29yay1hODUxYi5maXJlYmFzZWFwcC5jb20iLCJkYXRhYmFzZVVSTCI6Imh0dHBzOi8vYmxvb2QtbmV0d29yay1hODUxYi1kZWZhdWx0LXJ0ZGIuYXNpYS1zb3V0aGVhc3QxLmZpcmViYXNlZGF0YWJhc2UuYXBwIiwicHJvamVjdElkIjoiYmxvb2QtbmV0d29yay1hODUxYiIsInN0b3JhZ2VCdWNrZXQiOiJibG9vZC1uZXR3b3JrLWE4NTFiLmZpcmViYXNlc3RvcmFnZS5hcHAiLCJtZXNzYWdpbmdTZW5kZXJJZCI6IjcxMzA1ODg2ODQyNCIsImFwcElkIjoiMTo3MTMwNTg4Njg0MjQ6d2ViOjU5OTQ0MWM5NTQ0OTBjYTVjYjE5ZmQiLCJtZWFzdXJlbWVudElkIjoiRy1TTDE2VEJKMkZRIn0=";
-const firebaseConfig = JSON.parse(atob(_cfgB64));
+const firebaseConfig = BNB.config();   // একটাই কনফিগ: assets/js/bnb-core.js
 
 let firebaseAvailable = false;
 let db, auth, donorsRef, settingsRef, appConfigRef, siteStatsRef, landingPageRef, donorRequestsRef, emergencyRequestsRef;
@@ -2528,8 +2546,71 @@ const VIEW_LABELS = { dashboard: "Dashboard", list: "Donor List", settings: "Set
 const ACTIVITY_TEXT = {
   add: ["added donor", "add"], update: ["updated donor", "update"], delete: ["deleted donor", "delete"],
   donor_accept: ["accepted join request of", "add"], donor_deny: ["denied join request of", "delete"],
+  rec_add: ["added donation record for", "add"], rec_remove: ["removed donation record of", "delete"], rec_edit: ["edited donation record of", "update"],
+  login: ["logged in to", "add"], open: ["opened", "update"], logout: ["logged out of", "delete"], delete_blocked: ["tried to delete (blocked)", "delete"],
   req_new: ["created blood request for", "add"], req_done: ["marked donated for", "add"], req_cancel: ["cancelled blood request of", "delete"], req_edit: ["edited blood request of", "update"], req_delete: ["deleted blood request of", "delete"]
 };
+
+function deviceLabel() {
+  const ua = navigator.userAgent || "";
+  const os = /Android/i.test(ua) ? "Android" : /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Windows/i.test(ua) ? "Windows" : /Mac OS/i.test(ua) ? "Mac" : /Linux/i.test(ua) ? "Linux" : "Device";
+  const br = /Edg\//i.test(ua) ? "Edge" : /OPR\/|Opera/i.test(ua) ? "Opera" : /Firefox/i.test(ua) ? "Firefox" : /Chrome|CriOS/i.test(ua) ? "Chrome" : /Safari/i.test(ua) ? "Safari" : "Browser";
+  return os + " · " + br;
+}
+/* Donor add/update/delete -> a precise activity type + a detail line (donor ID, group, what changed). */
+const DONOR_DIFF_FIELDS = [["name", "name"], ["mobile", "mobile"], ["address", "address"], ["bloodGroup", "blood group"], ["age", "age"], ["gender", "gender"], ["donorType", "donor type"]];
+function donorActivity(type, donor, prev) {
+  const base = [donor.donorNo, donor.bloodGroup].filter(Boolean).join(" · ");
+  if (type === "add") return ["add", base + (donor.mobile ? " · " + donor.mobile : "")];
+  if (!prev) return ["update", base];
+  const oldH = Array.isArray(prev.donationHistory) ? prev.donationHistory : [];
+  const newH = Array.isArray(donor.donationHistory) ? donor.donationHistory : [];
+  const key = e => historyDate(e) + "|" + historyLocation(e) + "|" + (e && e.requestId || "");
+  if (newH.length > oldH.length) {
+    const oldKeys = new Set(oldH.map(key));
+    const added = newH.find(e => !oldKeys.has(key(e))) || newH[newH.length - 1];
+    const rq = added && added.requestId ? getAllBloodRequests().find(r => r.id === added.requestId) : null;
+    return ["rec_add", [base, historyDate(added), historyLocation(added), rq ? "Request " + patientIdOf(rq) : "", "total " + oldH.length + "→" + newH.length].filter(Boolean).join(" · ")];
+  }
+  if (newH.length < oldH.length) {
+    const newKeys = new Set(newH.map(key));
+    const gone = oldH.find(e => !newKeys.has(key(e)));
+    return ["rec_remove", [base, gone ? historyDate(gone) : "", gone ? historyLocation(gone) : "", "total " + oldH.length + "→" + newH.length].filter(Boolean).join(" · ")];
+  }
+  if (oldH.map(key).join(",") !== newH.map(key).join(",")) {
+    const oldKeys = new Set(oldH.map(key));
+    const now = newH.find(e => !oldKeys.has(key(e)));
+    return ["rec_edit", [base, now ? "now " + historyDate(now) + (historyLocation(now) ? " · " + historyLocation(now) : "") : ""].filter(Boolean).join(" · ")];
+  }
+  const changed = DONOR_DIFF_FIELDS.filter(f => String(prev[f[0]] || "") !== String(donor[f[0]] || "")).map(f => f[1]);
+  return ["update", base + (changed.length ? " · changed: " + changed.join(", ") : "")];
+}
+/* Blood request -> detail line (patient ID, group, hospital, units, donor, status change). */
+function reqLogDetail(r, extra) {
+  const parts = [patientIdOf(r), r.bloodGroup, r.hospital, r.units ? r.units + " bag" + (r.units > 1 ? "s" : "") : ""];
+  if (r.donorName) parts.push("donor " + r.donorName + (r.donorNo ? " (" + r.donorNo + ")" : ""));
+  if (extra) parts.push(extra);
+  return parts.filter(Boolean).join(" · ");
+}
+
+/* ---- Donor-delete access: switched on/off per admin from the admin web (adminAccess/{uid}/canDelete) ---- */
+const CAN_DELETE_KEY = "bnb_can_delete_donors";
+let canDeleteDonors = true;
+try { canDeleteDonors = localStorage.getItem(CAN_DELETE_KEY) !== "0"; } catch (err) { /* ignore */ }
+function applyDeleteAccess(allowed, announce) {
+  const changed = canDeleteDonors !== allowed;
+  canDeleteDonors = allowed;
+  try { localStorage.setItem(CAN_DELETE_KEY, allowed ? "1" : "0"); } catch (err) { /* ignore */ }
+  document.body.classList.toggle("noDeleteAccess", !allowed);
+  if (announce && changed) showToast(allowed ? "Donor delete access চালু করা হয়েছে" : "Donor delete access বন্ধ করা হয়েছে");
+}
+function requireDeleteAccess(donorName) {
+  if (canDeleteDonors) return true;
+  showToast("Donor মুছে ফেলার অনুমতি আপনার নেই — admin-এর সাথে যোগাযোগ করুন");
+  logActivity("delete_blocked", donorName || "donor", "Blocked: delete access is OFF");
+  return false;
+}
+document.body.classList.toggle("noDeleteAccess", !canDeleteDonors);
 
 function logActivity(type, name, detail) {
   const me = getAdminIdentity();
@@ -2538,24 +2619,27 @@ function logActivity(type, name, detail) {
     log.unshift({ type, name: name || "Unknown", time: Date.now(), by: me ? me.name : "" });
     localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(log.slice(0, 30)));
   } catch (err) { /* ignore */ }
-  pushAdminActivity(type, name, detail);
+  return pushAdminActivity(type, name, detail);
 }
 
 // Shared (all admins) activity log in Firebase: who did what, and when.
 function pushAdminActivity(type, target, detail) {
+  let pushed = Promise.resolve();
   try {
     const me = getAdminIdentity();
-    if (!firebaseAvailable || !adminActivityRef || !me || typeof firebase === "undefined") return;
+    if (!firebaseAvailable || !adminActivityRef || !me || typeof firebase === "undefined") return pushed;
     const TS = firebase.database.ServerValue.TIMESTAMP;
-    adminActivityRef.push({
-      type, target: String(target || "Unknown").slice(0, 80), detail: String(detail || "").slice(0, 120),
-      adminUid: me.uid, adminName: me.name, time: TS
+    pushed = adminActivityRef.push({
+      type, target: String(target || "Unknown").slice(0, 80), detail: String(detail || "").slice(0, 220),
+      adminUid: me.uid, adminName: me.name, adminEmail: me.email || "", view: VIEW_LABELS[currentViewName] || currentViewName || "",
+      device: deviceLabel(), app: "Donor List", time: TS
     }).catch(err => console.log("Activity log failed:", err));
     if (adminPresenceRef) {
       const verb = (ACTIVITY_TEXT[type] || [type])[0];
       adminPresenceRef.update({ lastAction: (verb + " " + (target || "")).slice(0, 100), lastActionAt: TS }).catch(() => {});
     }
   } catch (err) { /* ignore */ }
+  return pushed;
 }
 
 function timeAgo(ts) {
@@ -2675,22 +2759,11 @@ function startAdminPresence(user) {
   adminPresenceRef = db.ref("adminPresence/" + user.uid);
   const TS = firebase.database.ServerValue.TIMESTAMP;
 
-  // Team list (everyone's presence) — live.
-  db.ref("adminPresence").on("value", snap => {
-    presenceError = false;
-    presenceMap = snap.val() || {};
-    renderAdminTeam();
-  }, err => {
-    console.log("Presence read failed:", err);
-    presenceError = true;
-    renderAdminTeam();
-  });
-
-  // Shared activity feed — latest 50 entries, live.
-  adminActivityRef.limitToLast(50).on("child_added", snap => {
-    liveActivityMap[snap.key] = snap.val();
-    rebuildLiveActivity();
-  }, err => console.log("Activity read failed:", err));
+  // The team list / activity feed are shown in the admin web now — this page only WRITES presence
+  // and activity. It does listen to its own delete-access switch (adminAccess/{uid}/canDelete).
+  db.ref("adminAccess/" + user.uid + "/canDelete").on("value", snap => {
+    applyDeleteAccess(snap.val() !== false, true);
+  }, err => console.log("Access read failed:", err));
 
   // Restore the saved display name on a new device, then go online.
   adminPresenceRef.child("customName").once("value").then(snap => {
@@ -2744,13 +2817,15 @@ function queueDonorAction(type, donor) {
   const queue = getQueue().filter(a => !(a.donor && a.donor.id === donor.id));
   queue.push({ type, donor, timestamp: Date.now(), _qid: genQueueId() });
   setQueue(queue);
-  logActivity(type, donor.name);
+  const act = donorActivity(type, donor, prevDonor);
+  logActivity(act[0], donor.name, act[1]);
   renderDonors();
   trySyncQueue();
 }
 
 function queueDeleteAction(id) {
   const donorRecord = getMergedDonors().find(d => d.id === id);
+  if (!requireDeleteAccess(donorRecord ? donorRecord.name : "")) return false;
   const queue = getQueue();
   const hadPendingAdd = queue.some(a => a.type === "add" && a.donor && a.donor.id === id);
   let filtered = queue.filter(a => !(a.donor && a.donor.id === id));
@@ -2758,10 +2833,12 @@ function queueDeleteAction(id) {
     filtered.push({ type: "delete", donorId: id, timestamp: Date.now(), _qid: genQueueId() });
   }
   setQueue(filtered);
-  logActivity("delete", donorRecord ? donorRecord.name : "Unknown");
+  logActivity("delete", donorRecord ? donorRecord.name : "Unknown",
+    donorRecord ? [donorRecord.donorNo, donorRecord.bloodGroup, donorRecord.mobile, (donorRecord.donationCount || 0) + " donation(s)"].filter(Boolean).join(" · ") : "");
   selectedDonorIds.delete(id);
   renderDonors();
   trySyncQueue();
+  return true;
 }
 
 function trySyncQueue() {
@@ -2775,6 +2852,16 @@ function trySyncQueue() {
   const action = queue[0];
   let opPromise;
 
+  if (action.type === "delete" && !canDeleteDonors) {
+    // Access was switched off after this delete was queued — drop it instead of sending it.
+    setQueue(getQueue().filter(a => a._qid !== action._qid));
+    syncing = false;
+    showToast("Pending delete বাতিল — delete access বন্ধ");
+    logActivity("delete_blocked", "queued delete", "Blocked: delete access is OFF");
+    renderDonors();
+    trySyncQueue();
+    return;
+  }
   if (action.type === "delete") {
     opPromise = donorsRef.child(action.donorId).remove();
   } else {
@@ -2913,7 +3000,7 @@ function acceptDonorRequest(reqId, donorType) {
   donorsRef.child(donor.id).set(donor).then(() => {
     return donorRequestsRef.child(reqId).remove();
   }).then(() => {
-    logActivity("donor_accept", donor.name, donor.donorType);
+    logActivity("donor_accept", donor.name, [donor.donorNo, donor.bloodGroup, donor.donorType, donor.mobile].filter(Boolean).join(" · "));
     showToast(`${donor.name} কে ${donor.donorType} ডোনার হিসেবে যোগ করা হয়েছে`);
   }).catch(err => {
     console.log("Failed to accept donor request:", err);
@@ -3082,6 +3169,96 @@ function reqFilterDay(r) {
   if (r.status === "completed") return reqDonatedDay(r);
   if (r.status === "returned") return reqReturnDay(r);
   return r.requestedAt ? localDateStr(r.requestedAt) : "";
+}
+
+/* ============================================================
+   DONATION RECORD  <->  BLOOD REQUEST
+   A donation record can only be added against an ACTIVE blood request.
+   The record stores { date, location, requestId }; when the last needed
+   bag of the request is donated the request itself becomes "completed"
+   (donorId / donorNo / donorName / donationDate), exactly like marking
+   it Donated from the Blood Requests page. Deleting such a record
+   re-opens the request, editing its date keeps the request in step.
+   ============================================================ */
+function entryRequestId(entry) { return (entry && typeof entry === "object" && entry.requestId) ? entry.requestId : ""; }
+function activeBloodRequests() { return getAllBloodRequests().filter(r => r.status === "active"); }
+function requestDonatedCount(reqId) {
+  let n = 0;
+  getMergedDonors().forEach(d => {
+    (Array.isArray(d.donationHistory) ? d.donationHistory : []).forEach(e => { if (entryRequestId(e) === reqId) n++; });
+  });
+  return n;
+}
+function requestOptionLabel(r) {
+  const need = parseInt(r.units, 10) || 1;
+  const parts = [patientIdOf(r), r.bloodGroup || "-", r.hospital || "-"];
+  if (r.patientName && r.patientName !== "N/A") parts.push(r.patientName);
+  if (need > 1) parts.push(requestDonatedCount(r.id) + "/" + need + " bag");
+  return parts.join(" · ");
+}
+/* <option> list of active requests; the ones matching the donor's blood group come first. */
+function requestOptionsHtml(donorGroup) {
+  const g = String(donorGroup || "").trim().toUpperCase();
+  const same = r => g && String(r.bloodGroup || "").trim().toUpperCase() === g;
+  const list = activeBloodRequests().sort((a, b) => (same(a) ? 0 : 1) - (same(b) ? 0 : 1) || (b.requestedAt || 0) - (a.requestedAt || 0));
+  if (!list.length) return `<option value="">-- কোনো Active Blood Request নেই --</option>`;
+  return `<option value="">-- Active Blood Request বেছে নিন --</option>` +
+    list.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml((same(r) ? "✓ " : "") + requestOptionLabel(r))}</option>`).join("");
+}
+/* Blood group mismatch -> ask before going on. Returns true when it is fine to continue. */
+function confirmGroupMatch(donorGroup, req) {
+  const a = String(donorGroup || "").trim().toUpperCase(), b = String(req.bloodGroup || "").trim().toUpperCase();
+  if (!a || !b || a === b) return true;
+  return confirm(`ডোনারের ব্লাড গ্রুপ ${donorGroup}, কিন্তু রিকোয়েস্টের গ্রুপ ${req.bloodGroup}। তবুও রেকর্ড যোগ করবেন?`);
+}
+function requestsOnline() {
+  if (!firebaseAvailable || !db || !getAdminIdentity()) { showToast("ইন্টারনেট সংযোগ প্রয়োজন — Blood Request-এর সাথে রেকর্ড যুক্ত হয়"); return false; }
+  return true;
+}
+/* Location box: suggest every hospital seen before; picking a request fills in that request's hospital. */
+function fillHospitalSuggestions(listEl) {
+  listEl.innerHTML = collectHospitalNames().map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
+}
+function wireRequestToLocation(selectEl, locInput) {
+  selectEl.addEventListener("change", () => {
+    const r = activeBloodRequests().find(x => x.id === selectEl.value);
+    if (r && r.hospital) locInput.value = r.hospital;
+  });
+}
+
+/* Called BEFORE the donor record is saved. Resolves true when the request was closed by this donation. */
+function applyDonationToRequest(req, donor, dateVal) {
+  const need = parseInt(req.units, 10) || 1;
+  if (requestDonatedCount(req.id) + 1 < need) return Promise.resolve(false); // more bags still needed — request stays active
+  const me = getAdminIdentity();
+  const updated = Object.assign({}, req, {
+    status: "completed", donorName: donor.name, donorNo: donor.donorNo, donorId: donor.id,
+    donationDate: dateVal, closedAt: Date.now(), closedBy: me.name, closedByUid: me.uid, closedByEmail: me.email
+  });
+  ["cancelReason", "cancelDate", "returnDate"].forEach(k => { delete updated[k]; });
+  const updates = {};
+  updates["bloodRequests/" + req.id] = cleanObj(updated);
+  if (emergencyRequests[req.id]) updates["emergencyRequests/" + req.id] = null; // website request moves into the ledger
+  return db.ref().update(updates).then(() => {
+    logActivity("req_done", (req.patientName && req.patientName !== "N/A") ? req.patientName : (req.hospital || "request"), reqLogDetail(updated, "via donation record " + dateVal));
+    return true;
+  });
+}
+/* A linked record was deleted -> its completed request goes back to Active. */
+function reopenRequestForRecord(reqId, donor) {
+  const req = getAllBloodRequests().find(r => r.id === reqId);
+  if (!req || req.status !== "completed" || (req.donorId && req.donorId !== donor.id)) return Promise.resolve(false);
+  const updated = Object.assign({}, req, { status: "active" });
+  BR_CLOSE_FIELDS.forEach(k => { delete updated[k]; });
+  const updates = {};
+  updates["bloodRequests/" + req.id] = cleanObj(updated);
+  return db.ref().update(updates).then(() => true);
+}
+/* A linked record's date was edited -> keep the completed request's donationDate in step. */
+function syncRequestDonationDate(reqId, donor, dateVal) {
+  const req = getAllBloodRequests().find(r => r.id === reqId);
+  if (!req || req.status !== "completed" || (req.donorId && req.donorId !== donor.id) || req.donationDate === dateVal) return Promise.resolve(false);
+  return db.ref("bloodRequests/" + req.id + "/donationDate").set(dateVal).then(() => true);
 }
 
 function renderEmergencyRequests() {
@@ -3326,7 +3503,7 @@ function saveBloodRequest() {
       const label = updated.patientName || updated.hospital || "request";
       const type = (status !== req.status && status === "completed") ? "req_done"
         : (status !== req.status && status === "cancelled") ? "req_cancel" : "req_edit";
-      logActivity(type, label, updated.bloodGroup || "");
+      logActivity(type, label, reqLogDetail(updated, status !== req.status ? "status " + req.status + "→" + status : "") + (status === "cancelled" && updated.cancelReason ? " · reason: " + updated.cancelReason : ""));
       closeBloodRequestForm();
       showToast("পরিবর্তন সংরক্ষিত হয়েছে");
     }).catch(err => reqWriteError(err, "সংরক্ষণ করা যায়নি, আবার চেষ্টা করুন"))
@@ -3343,7 +3520,7 @@ function saveBloodRequest() {
     requestedAt: Date.now(), createdBy: me.name, createdByUid: me.uid, createdByEmail: me.email
   }, fields));
   ref.set(rec).then(() => {
-    logActivity("req_new", fields.patientName || hospital, bloodGroup + (units ? " · " + units + " bag" + (units > 1 ? "s" : "") : ""));
+    logActivity("req_new", fields.patientName || hospital, reqLogDetail(rec));
     closeBloodRequestForm();
     reqFilter = "active";
     renderEmergencyRequests();
@@ -3389,7 +3566,7 @@ function deleteBloodRequest() {
   updates["bloodRequests/" + req.id] = null;
   updates["emergencyRequests/" + req.id] = null;
   db.ref().update(updates).then(() => {
-    logActivity("req_delete", req.patientName && req.patientName !== "N/A" ? req.patientName : (req.hospital || "request"), req.bloodGroup || "");
+    logActivity("req_delete", req.patientName && req.patientName !== "N/A" ? req.patientName : (req.hospital || "request"), reqLogDetail(req, "was " + req.status));
     closeBloodRequestForm();
     showToast("অনুরোধটি মুছে ফেলা হয়েছে");
   }).catch(err => reqWriteError(err, "মুছে ফেলা যায়নি, আবার চেষ্টা করুন"))
@@ -3417,34 +3594,40 @@ renderEmergencyRequests(); // show the empty state immediately, before Firebase 
    small "siteStats" summary node up to date, so the landing page
    only ever has to read a handful of numbers.
    ============================================================ */
-const BLOOD_GROUPS_FOR_STATS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
-function computeAggregateStats(list) {
-  const bloodGroups = {};
-  BLOOD_GROUPS_FOR_STATS.forEach(g => { bloodGroups[g] = 0; });
-  let totalDonations = 0;
-  const lastDonateDates = {};
-  list.forEach(d => {
-    totalDonations += parseInt(d.donationCount, 10) || 0;
-    const g = (d.bloodGroup || "").toString().trim().toUpperCase();
-    if (bloodGroups.hasOwnProperty(g)) bloodGroups[g]++;
-    // Landing page "Last 28 days donations": count donors by their latest donation date.
-    // Only valid YYYY-MM-DD keys are kept (database rules reject anything else).
-    const ld = (d.lastDonateDate || "").toString().slice(0, 10);
-    if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(ld)) lastDonateDates[ld] = (lastDonateDates[ld] || 0) + 1;
-  });
-  return { donorCount: list.length, totalDonations, bloodGroups, lastDonateDates };
-}
+/* গণনার নিয়ম ও সারাংশ-হিসাব এখন assets/js/bnb-core.js-এ (পাবলিক সাইট ও অ্যাডমিনও একই কোড ব্যবহার করে) */
+const BLOOD_GROUPS_FOR_STATS = BNB.BLOOD_GROUPS;
+const DONATION_COUNT_SINCE = BNB.DONATION_COUNT_SINCE;
+function countDonationsSince(d) { return BNB.countDonationsSince(d); }
+function computeAggregateStats(list) { return BNB.computeAggregateStats(list); }
+/* ---- সারাংশ (siteStats) সবসময় সার্ভারের আসল ডোনার তালিকার সাথে মেলানো ----
+   আগে শুধু সিঙ্ক-কিউ সফল হলে সারাংশ লেখা হতো; "ডোনার রিকোয়েস্ট গ্রহণ", অন্য ডিভাইসের এডিট বা মার্জে
+   সারাংশ পুরনো থেকে যেত (ফলে ওয়েবসাইট/অ্যাডমিনের সংখ্যা মিলত না)। এখন সার্ভার থেকে পুরো তালিকা আসার পর
+   যেকোনো পরিবর্তনেই (যে ডিভাইস থেকেই হোক) সারাংশ নিজে মিলিয়ে নেয় — পুরনো ক্যাশ থেকে কখনো লেখে না। */
 let siteStatsSyncTimeout = null;
+let donorsServerMap = null;        // সার্ভারের লাইভ ডোনার মানচিত্র (ক্যাশ নয়)
+let donorsServerReady = false;     // প্রথম পূর্ণ লোড শেষ হয়েছে কি না
+let lastStatsSig = "";             // সর্বশেষ যে সারাংশ সার্ভারে আছে/লেখা হয়েছে তার ছাপ
+function statsSig(s) { return BNB.statsSig(s); }
 function syncSiteStats() {
   if (!firebaseAvailable || !siteStatsRef) return;
   // Debounced: several quick edits collapse into a single small write.
   clearTimeout(siteStatsSyncTimeout);
   siteStatsSyncTimeout = setTimeout(() => {
-    const stats = computeAggregateStats(firebaseDonors);
-    siteStatsRef.update(stats).catch(err => {
-      console.log("Site stats sync failed (will retry on next edit):", err);
+    if (!donorsServerReady || !donorsServerMap) return;
+    const stats = computeAggregateStats(Object.values(donorsServerMap));
+    const sig = statsSig(stats);
+    if (sig === lastStatsSig) return;               // কিছু বদলায়নি — লেখার দরকার নেই
+    siteStatsRef.update(stats).then(() => { lastStatsSig = sig; }).catch(err => {
+      console.log("Site stats sync failed (will retry on next change):", err);
     });
-  }, 800);
+  }, 2000);
+}
+function readStoredStatsSig() {
+  const s = siteStatsRef;
+  return Promise.all([
+    s.child("donorCount").once("value"), s.child("totalDonations").once("value"),
+    s.child("bloodGroups").once("value"), s.child("lastDonateDates").once("value")
+  ]).then(r => statsSig({ donorCount: r[0].val(), totalDonations: r[1].val(), bloodGroups: r[2].val() || {}, lastDonateDates: r[3].val() || {} }));
 }
 
 /* ============================================================
@@ -3799,6 +3982,71 @@ function wireMonthSelect(monthSel, fromInput, toInput, onChange) {
 const statementMonthSelect = document.getElementById("statementMonthSelect");
 const statementTypeSelect = document.getElementById("statementTypeSelect");
 wireMonthSelect(statementMonthSelect, statementFromDate, statementToDate);
+
+/* ---------- Column visibility for the statement ----------
+   Checked   = column data is shown in full.
+   Unchecked = column data is masked, e.g. "Rahim Uddin" -> "Ra****".
+   The choice is remembered on this device. Applies to every table in the
+   PDF (donation records and the Full Details request tables). */
+const STATEMENT_COLS = [
+  { key: "name",     label: "Name",          heads: ["Name", "Patient", "Donor"] },
+  { key: "phone",    label: "Phone",         heads: ["Phone"] },
+  { key: "address",  label: "Address",       heads: ["Address"] },
+  { key: "group",    label: "Blood Group",   heads: ["Group"] },
+  { key: "hospital", label: "Hospital",      heads: ["Hospital"] },
+  { key: "date",     label: "Dates",         heads: ["Donate Date", "Needed By", "Added", "Donation Date", "Cancel Date", "Return Date"] },
+  { key: "problem",  label: "Problem",       heads: ["Problem"] },
+  { key: "note",     label: "Reason & Note", heads: ["Reason", "Note"] },
+  { key: "id",       label: "ID",            heads: ["ID"] },
+  { key: "bags",     label: "Bags",          heads: ["Bags"] }
+];
+const STATEMENT_COLS_KEY = "bnb_statement_hidden_cols";
+let statementHiddenCols = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(STATEMENT_COLS_KEY) || "[]");
+  if (Array.isArray(saved)) statementHiddenCols = new Set(saved.filter(k => STATEMENT_COLS.some(c => c.key === k)));
+} catch (err) { /* ignore corrupt value */ }
+
+function saveStatementCols() {
+  try { localStorage.setItem(STATEMENT_COLS_KEY, JSON.stringify(Array.from(statementHiddenCols))); } catch (err) { /* storage full / blocked */ }
+}
+function isStatementHeadHidden(head) {
+  const col = STATEMENT_COLS.find(c => c.heads.includes(head));
+  return !!col && statementHiddenCols.has(col.key);
+}
+// "Rahim Uddin" -> "Ra****"; very short values keep only one character ("A+" -> "A****").
+function maskStatementValue(v) {
+  const s = String(v == null ? "" : v).trim();
+  if (!s || s === "-") return "-";
+  const chars = Array.from(s);
+  return chars.slice(0, chars.length > 2 ? 2 : 1).join("") + "****";
+}
+function stmtCell(head, v) {
+  return isStatementHeadHidden(head) ? maskStatementValue(v) : v;
+}
+(function renderStatementCols() {
+  const grid = document.getElementById("statementColsGrid");
+  if (!grid) return;
+  grid.innerHTML = STATEMENT_COLS.map(c =>
+    '<label class="stmtColItem" data-col="' + c.key + '">' +
+      '<input type="checkbox" data-col="' + c.key + '"' + (statementHiddenCols.has(c.key) ? "" : " checked") + '>' +
+      '<span>' + c.label + '</span><span class="stmtColState"></span>' +
+    '</label>'
+  ).join("");
+  const paint = () => grid.querySelectorAll(".stmtColItem").forEach(item => {
+    const hidden = statementHiddenCols.has(item.dataset.col);
+    item.classList.toggle("isHidden", hidden);
+    item.querySelector(".stmtColState").textContent = hidden ? "ab****" : "";
+  });
+  grid.addEventListener("change", e => {
+    const cb = e.target.closest("input[data-col]");
+    if (!cb) return;
+    if (cb.checked) statementHiddenCols.delete(cb.dataset.col); else statementHiddenCols.add(cb.dataset.col);
+    saveStatementCols();
+    paint();
+  });
+  paint();
+})();
 
 document.querySelectorAll(".statementPresetBtn").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -4158,7 +4406,14 @@ downloadStatementBtn.addEventListener("click", async () => {
     const CELL_PAD = 4;
     const AVAIL = pageW - MARGIN * 2;
     const headers = ["No.", "Name", "Address", "Group", "Hospital", "Donate Date"];
-    const tableRows = records.map((r, i) => [String(i + 1), r.name, r.address || "-", r.group, r.hospital || "-", r.date]);
+    const tableRows = records.map((r, i) => [
+      String(i + 1),
+      stmtCell("Name", r.name),
+      stmtCell("Address", r.address || "-"),
+      stmtCell("Group", r.group),
+      stmtCell("Hospital", r.hospital || "-"),
+      stmtCell("Donate Date", r.date)
+    ]);
 
     const measureCtx = document.createElement("canvas").getContext("2d");
     function measureText(t, fs, bold) {
@@ -4260,6 +4515,7 @@ downloadStatementBtn.addEventListener("click", async () => {
           doc.lastAutoTable = { finalY: ty + 22 };
           return;
         }
+        rows = rows.map(row => row.map((v, c) => stmtCell(head[c], v)));
         const fs = 7, pad = 3;
         const sum = weights.reduce((a, b) => a + b, 0);
         const widths = weights.map(w => w / sum * AVAIL);
@@ -4419,7 +4675,7 @@ downloadStatementBtn.addEventListener("click", async () => {
         const cy = top + i * rowH + rowH / 2;
         ctx.textAlign = "left"; ctx.textBaseline = "middle";
         ctx.fillStyle = "#000000"; ctx.font = `500 9px ${BN_FONT_STACK}`;
-        let lab = r.label;
+        let lab = isStatementHeadHidden("Hospital") ? maskStatementValue(r.label) : r.label;
         if (ctx.measureText(lab).width > labelW) {
           while (lab.length > 1 && ctx.measureText(lab + "…").width > labelW) lab = lab.slice(0, -1);
           lab += "…";
@@ -4973,24 +5229,62 @@ function loginErrorText(err) {
   return "লগইন করা যায়নি, আবার চেষ্টা করুন।";
 }
 
+/* ---- Login rate limit (see /assets/js/login-guard.js) ---- */
+const guard = window.LoginGuard ? LoginGuard.create({ ns: "list" }) : null;
+if (guard) {
+  guard.honeypot(loginForm);
+  let wasLocked = false;
+  guard.watch(c => {
+    if (c.locked && c.wait > 0) {
+      wasLocked = true;
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Locked";
+      showLoginError(guard.message(c));
+    } else if (wasLocked) {
+      wasLocked = false;
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Login";
+      showLoginError("");
+    }
+  });
+}
+
 loginForm.addEventListener("submit", async e => {
   e.preventDefault();
   const email = loginEmail.value.trim();
   const password = loginPass.value;
   if (!email || !password) return;
+  if (guard) {
+    const c = guard.check();
+    if (c.wait > 0) {
+      if (!c.locked) showLoginError(guard.message(c));
+      guard.refresh();
+      return;
+    }
+    if (guard.isBot()) {           // honeypot filled -> not a human
+      guard.fail({ code: "honeypot" });
+      showLoginError("ইমেইল বা পাসওয়ার্ড ভুল।");
+      guard.refresh();
+      return;
+    }
+  }
   if (!auth) { showLoginError("সার্ভিস প্রস্তুত নয়। ইন্টারনেট সংযোগ দিয়ে কয়েক সেকেন্ড পর আবার চেষ্টা করুন।"); return; }
   showLoginError("");
+  if (guard) guard.begin();
   loginBtn.disabled = true;
   loginBtn.textContent = "Logging in...";
   try {
     // onAuthStateChanged (in setupFirebase) takes over from here: it checks
     // the admin permission, opens the app and starts the live data.
     await auth.signInWithEmailAndPassword(email, password);
+    if (guard) guard.success();
   } catch (err) {
-    showLoginError(loginErrorText(err));
+    const c = guard ? guard.fail(err) : { locked: false };
+    if (!c.locked) showLoginError(loginErrorText(err));
   } finally {
     loginBtn.disabled = false;
     loginBtn.textContent = "Login";
+    if (guard) guard.refresh();   // re-applies the lock + countdown if just locked
   }
 });
 loginEmail.addEventListener("input", () => showLoginError(""));
@@ -5001,8 +5295,9 @@ if (logoutBtn) {
   logoutBtn.addEventListener("click", () => {
     if (getQueue().length > 0 && !confirm("কিছু পরিবর্তন এখনো সার্ভারে সিঙ্ক হয়নি। লগআউট করলে সেগুলো আর সিঙ্ক হবে না। তবুও লগআউট করবেন?")) return;
     if (!confirm("লগআউট করবেন? পরের বার আবার ইমেইল ও পাসওয়ার্ড লাগবে।")) return;
+    const logoutLogged = Promise.race([logActivity("logout", "Donor List", deviceLabel()), new Promise(r => setTimeout(r, 1500))]);
     setAuthFlag(false);
-    [CACHE_DONORS_KEY, CACHE_SETTINGS_KEY, CACHE_APPCONFIG_KEY, QUEUE_KEY, ACTIVITY_LOG_KEY, ADMIN_NAME_KEY, BLOOD_REQ_CACHE_KEY].forEach(k => {
+    [CACHE_DONORS_KEY, CACHE_SETTINGS_KEY, CACHE_APPCONFIG_KEY, QUEUE_KEY, ACTIVITY_LOG_KEY, ADMIN_NAME_KEY, BLOOD_REQ_CACHE_KEY, CAN_DELETE_KEY].forEach(k => {
       try { localStorage.removeItem(k); } catch (err) { /* ignore */ }
     });
     const done = () => window.location.reload();
@@ -5010,7 +5305,7 @@ if (logoutBtn) {
       const goOffline = adminPresenceRef
         ? adminPresenceRef.update({ online: false, state: "offline", lastSeen: firebase.database.ServerValue.TIMESTAMP }).catch(() => {})
         : Promise.resolve();
-      goOffline.then(() => auth.signOut()).then(done, done);
+      Promise.all([goOffline, logoutLogged]).then(() => auth.signOut()).then(done, done);
     } else done();
   });
 }
@@ -5316,9 +5611,9 @@ function editDonor(id) {
 }
 
 function deleteDonor(id) {
+  if (!canDeleteDonors) { const d = getMergedDonors().find(x => x.id === id); requireDeleteAccess(d && d.name); return; }
   if (!confirm("Are you sure you want to delete this donor?")) return;
-  queueDeleteAction(id);
-  showToast("Donor deleted");
+  if (queueDeleteAction(id)) showToast("Donor deleted");
 }
 
 /* ============================================================
@@ -5350,6 +5645,9 @@ const donorProfileDateInput = document.getElementById("donorProfileDateInput");
 const donorProfileLocationInput = document.getElementById("donorProfileLocationInput");
 const donorProfileAddRecordBtn = document.getElementById("donorProfileAddRecordBtn");
 const donorProfileCancelAddBtn = document.getElementById("donorProfileCancelAddBtn");
+const donorProfileRequestSelect = document.getElementById("donorProfileRequestSelect");
+const donorProfileRequestField = document.getElementById("donorProfileRequestField");
+const donorProfileRequestHint = document.getElementById("donorProfileRequestHint");
 
 // null while adding a brand-new record; set to the original date string of
 // an existing entry while that entry is being edited in the same form.
@@ -5363,8 +5661,18 @@ function openDonorProfile(id) {
 }
 
 function openAddRecordForm() {
+  const donor = getMergedDonors().find(d => d.id === donorProfileIdInput.value);
+  if (!activeBloodRequests().length) {
+    showToast("কোনো Active Blood Request নেই — আগে Blood Requests থেকে নতুন রিকোয়েস্ট করুন");
+    return;
+  }
   donorProfileEditingDate = null;
-  donorProfileDateInput.value = "";
+  donorProfileRequestField.style.display = "";
+  donorProfileRequestSelect.disabled = false;
+  donorProfileRequestSelect.innerHTML = requestOptionsHtml(donor && donor.bloodGroup);
+  donorProfileRequestHint.textContent = "শুধু Active Blood Request-এর বিপরীতে ডোনেশন রেকর্ড যোগ করা যায়।";
+  donorProfileDateInput.value = new Date().toISOString().slice(0, 10);
+  fillHospitalSuggestions(document.getElementById("donorProfileHospitalList"));
   donorProfileLocationInput.value = "";
   donorProfileAddRecordBtn.innerHTML = `
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -5383,6 +5691,14 @@ function openEditRecordForm(dateStr) {
   if (!entry) return;
 
   donorProfileEditingDate = dateStr;
+  // Editing keeps the record's original request link; it can't be re-pointed here.
+  const linkedId = entryRequestId(entry);
+  const linkedReq = linkedId ? getAllBloodRequests().find(r => r.id === linkedId) : null;
+  donorProfileRequestField.style.display = "";
+  donorProfileRequestSelect.disabled = true;
+  donorProfileRequestSelect.innerHTML = `<option value="">${escapeHtml(linkedReq ? requestOptionLabel(linkedReq) : (linkedId ? "(মুছে ফেলা রিকোয়েস্ট)" : "পুরনো রেকর্ড — কোনো রিকোয়েস্ট যুক্ত নেই"))}</option>`;
+  donorProfileRequestHint.textContent = linkedId ? "এই রেকর্ড উপরের Blood Request-এর সাথে যুক্ত।" : "এই রেকর্ডটি Blood Request সিস্টেমের আগের — তাই কোনো রিকোয়েস্ট যুক্ত নেই।";
+  fillHospitalSuggestions(document.getElementById("donorProfileHospitalList"));
   donorProfileDateInput.value = historyDate(entry);
   donorProfileLocationInput.value = historyLocation(entry);
   donorProfileAddRecordBtn.innerHTML = `
@@ -5443,7 +5759,7 @@ function renderDonorProfile() {
         <div class="profileTimelineRow${i === 0 ? " isLatest" : ""}">
           ${i === 0 ? '<span class="profileTimelineLastTag">LAST</span>' : ""}
           <span class="profileTimelineDate">${escapeHtml(formatDate(new Date(dateStr)))}</span>
-          <span class="profileTimelineLoc">${loc ? escapeHtml(loc) : "No location noted"}</span>
+          <span class="profileTimelineLoc">${loc ? escapeHtml(loc) : "No location noted"}${(() => { const rid = entryRequestId(entry); const rq = rid ? getAllBloodRequests().find(r => r.id === rid) : null; return rq ? ` · ${escapeHtml(patientIdOf(rq))}` : ""; })()}</span>
           <span class="rowBtns">
             <button type="button" class="editRecordBtn" data-edit-date="${escapeHtml(dateStr)}" aria-label="Edit this record">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="11" height="11"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
@@ -5552,45 +5868,10 @@ function findExistingDonor(idText, phoneText) {
    admin set them. A card disappears only when 0 donations remain.
    ============================================================ */
 function genLandingId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-function toCardList(val) {
-  if (Array.isArray(val)) return val.filter(Boolean);
-  if (val && typeof val === "object" && !val._empty) return Object.values(val).filter(Boolean);
-  return [];
-}
-function donorCardFields(donor) {
-  const entries = (Array.isArray(donor.donationHistory) ? donor.donationHistory : []).filter(e => historyDate(e));
-  const sorted = [...entries].sort((a, b) => historyDate(b).localeCompare(historyDate(a)));
-  return {
-    total: sorted.length || (parseInt(donor.donationCount, 10) || 0),
-    lastDate: sorted.length ? historyDate(sorted[0]) : (donor.lastDonateDate || "").slice(0, 10),
-    lastLoc: sorted.length ? historyLocation(sorted[0]) : "",
-    dates: sorted.map(historyDate)
-  };
-}
-function upsertCardInList(list, donor) {
-  const f = donorCardFields(donor);
-  const mine = list.filter(r => r.donorId === donor.id);
-  const others = list.filter(r => r.donorId !== donor.id);
-  if (!f.total) return { list: others, existed: mine.length > 0 };
-  const keep = mine.find(r => r.image) || mine.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0] || null;
-  const legacy = [];
-  mine.forEach(r => {
-    if (r.donationNo && r.donationNo !== donor.donorNo) legacy.push(r.donationNo); // old numbers keep working for old QR links
-    (r.legacyNos || []).forEach(x => legacy.push(x));
-  });
-  const card = Object.assign(
-    { id: genLandingId(), image: "", hidePhoto: false, name: donor.name || "",
-      gender: String(donor.gender || "").toLowerCase() === "female" ? "বোন" : "ভাই" },
-    keep || {},
-    { donationNo: donor.donorNo || "", donorId: donor.id, bloodGroup: donor.bloodGroup || (keep && keep.bloodGroup) || "",
-      visitCount: f.total, date: f.lastDate, donationDate: f.lastDate,
-      hospitalName: f.lastLoc || (keep && keep.hospitalName) || "", donationDates: f.dates,
-      legacyNos: Array.from(new Set(legacy)) }
-  );
-  if (!card.legacyNos.length) delete card.legacyNos;
-  if (!card.donationDates.length) delete card.donationDates;
-  return { list: others.concat([card]), existed: mine.length > 0 };
-}
+/* কার্ড-হিসাবের কোড এখন assets/js/bnb-core.js-এ — অ্যাডমিন ও লিস্ট দুজনেই একই নিয়মে কার্ড মেলায় */
+function toCardList(val) { return BNB.toList(val); }
+function donorCardFields(donor) { return BNB.donorCardFields(donor); }
+function upsertCardInList(list, donor) { return BNB.upsertCardInList(list, donor); }
 function syncDonorCard(donor) {
   if (!firebaseAvailable || !landingPageRef || !donor) return Promise.resolve(false);
   let existed = false;
@@ -5640,7 +5921,7 @@ const deEls = {
   name: document.getElementById("deName"), group: document.getElementById("deBloodGroup"),
   gender: document.getElementById("deGender"), address: document.getElementById("deAddress"),
   date: document.getElementById("deDate"), loc: document.getElementById("deLocation"),
-  hint: document.getElementById("deHint")
+  hint: document.getElementById("deHint"), request: document.getElementById("deRequest")
 };
 let deAutofilled = false;
 
@@ -5676,6 +5957,12 @@ function openDonationEntry() {
   [deEls.id, deEls.phone, deEls.name, deEls.group, deEls.gender, deEls.address, deEls.date, deEls.loc].forEach(el => { el.value = ""; });
   setDeLocked(false); deAutofilled = false;
   deEls.date.value = new Date().toISOString().slice(0, 10);
+  if (!activeBloodRequests().length) {
+    showToast("কোনো Active Blood Request নেই — আগে Blood Requests থেকে নতুন রিকোয়েস্ট করুন");
+    return;
+  }
+  deEls.request.innerHTML = requestOptionsHtml("");
+  fillHospitalSuggestions(document.getElementById("deHospitalList"));
   updateDonationEntryHint();
   openModal(deOverlay);
 }
@@ -5683,9 +5970,16 @@ function saveDonationEntry() {
   const dateVal = deEls.date.value;
   const loc = deEls.loc.value.trim();
   if (!dateVal) { showToast("Pick a donation date"); return; }
+  const req = activeBloodRequests().find(r => r.id === deEls.request.value);
+  if (!req) { showToast("আগে একটি Active Blood Request বেছে নিন"); return; }
   const m = findExistingDonor(deEls.id.value, deEls.phone.value);
   if (m.error) { showToast(m.error); return; }
   const cooldownDays = settingsData.cooldownDays || 90;
+  if (!requestsOnline()) return;
+  if (!confirmGroupMatch(m.donor ? m.donor.bloodGroup : deEls.group.value, req)) return;
+  const entryLoc = loc || req.hospital || "";
+  const entry = { date: dateVal, location: entryLoc, requestId: req.id };
+  const fail = err => reqWriteError(err, "Blood Request আপডেট করা যায়নি, আবার চেষ্টা করুন");
 
   if (m.donor) {                                   // ---- EXISTING donor: update, never duplicate ----
     const donor = m.donor;
@@ -5696,12 +5990,16 @@ function saveDonationEntry() {
       showToast("Not available yet — in cooldown until " + (ne ? formatDate(ne) : "-"));
       return;
     }
-    const newHistory = [...history, { date: dateVal, location: loc }];
+    const newHistory = [...history, entry];
     const sorted = [...newHistory].sort((a, b) => historyDate(b).localeCompare(historyDate(a)));
     const updatedDonor = { ...donor, donationHistory: newHistory, donationCount: newHistory.length, lastDonateDate: historyDate(sorted[0]) };
-    queueDonorAction("update", updatedDonor);
-    syncDonorCard(updatedDonor);
-    showToast("Existing donor updated — " + updatedDonor.donorNo + " · total donations: " + newHistory.length);
+    applyDonationToRequest(req, donor, dateVal).then(() => {
+      queueDonorAction("update", updatedDonor);
+      syncDonorCard(updatedDonor);
+      showToast("Existing donor updated — " + updatedDonor.donorNo + " · total donations: " + newHistory.length);
+      closeModal(deOverlay);
+    }).catch(fail);
+    return;
   } else {                                         // ---- NEW donor: new ID + new card ----
     const name = deEls.name.value.trim(), phone = deEls.phone.value.trim(), group = deEls.group.value;
     if (!name || !group) { showToast("Name and blood group are required for a new donor"); return; }
@@ -5709,15 +6007,19 @@ function saveDonationEntry() {
     const donor = {
       id: "d_" + Date.now().toString(), name, mobile: phone, bloodGroup: group,
       address: deEls.address.value.trim(), age: "", gender: deEls.gender.value,
-      donorType: "Regular", donationCount: 1, donationHistory: [{ date: dateVal, location: loc }],
+      donorType: "Regular", donationCount: 1, donationHistory: [entry],
       lastDonateDate: dateVal, createdAt: Date.now()
     };
-    queueDonorAction("add", donor);               // assigns the permanent Donor ID
-    syncDonorCard(donor);
-    showToast("New donor added — ID " + donor.donorNo);
+    donor.donorNo = nextDonorNo();                // permanent Donor ID — needed by the request link
+    applyDonationToRequest(req, donor, dateVal).then(() => {
+      queueDonorAction("add", donor);
+      syncDonorCard(donor);
+      showToast("New donor added — ID " + donor.donorNo);
+      closeModal(deOverlay);
+    }).catch(fail);
   }
-  closeModal(deOverlay);
 }
+wireRequestToLocation(deEls.request, deEls.loc);
 document.getElementById("donationEntryCloseBtn").addEventListener("click", () => closeModal(deOverlay));
 document.getElementById("donationEntryCancelBtn").addEventListener("click", () => closeModal(deOverlay));
 document.getElementById("donationEntrySaveBtn").addEventListener("click", saveDonationEntry);
@@ -5734,9 +6036,10 @@ donorProfileToggleAddBtn.addEventListener("click", () => {
     showToast("This donor isn't Available yet — can't add a new record");
     return;
   }
-  openAddRecordForm();
+  openAddRecordForm(); // refuses (with a message) when there is no active Blood Request
 });
 
+wireRequestToLocation(donorProfileRequestSelect, donorProfileLocationInput);
 donorProfileCancelAddBtn.addEventListener("click", () => {
   closeAddRecordForm();
 });
@@ -5754,6 +6057,7 @@ donorProfileAddRecordBtn.addEventListener("click", () => {
 
   const history = Array.isArray(donor.donationHistory) ? [...donor.donationHistory] : [];
   const isEditing = donorProfileEditingDate !== null;
+  let req = null;
 
   if (!isEditing) {
     const cooldownDays = settingsData.cooldownDays || 90;
@@ -5761,6 +6065,13 @@ donorProfileAddRecordBtn.addEventListener("click", () => {
       showToast("This donor isn't Available yet — can't add a new record");
       return;
     }
+    // A new record MUST belong to an active Blood Request.
+    const reqId = donorProfileRequestSelect.value;
+    if (!reqId) { showToast("আগে একটি Active Blood Request বেছে নিন"); return; }
+    req = activeBloodRequests().find(r => r.id === reqId);
+    if (!req) { showToast("এই Blood Request আর Active নেই — তালিকা রিফ্রেশ হয়েছে"); donorProfileRequestSelect.innerHTML = requestOptionsHtml(donor.bloodGroup); return; }
+    if (!requestsOnline()) return;
+    if (!confirmGroupMatch(donor.bloodGroup, req)) return;
   }
 
   // Duplicate check: the date must be unique among entries other than the
@@ -5771,15 +6082,20 @@ donorProfileAddRecordBtn.addEventListener("click", () => {
     return;
   }
 
+  const location = donorProfileLocationInput.value.trim() || (req ? (req.hospital || "") : "");
+  let linkedEditReqId = "";
   let newHistory;
   if (isEditing) {
-    newHistory = history.map(entry =>
-      historyDate(entry) === donorProfileEditingDate
-        ? { date: dateVal, location: donorProfileLocationInput.value.trim() }
-        : entry
-    );
+    newHistory = history.map(entry => {
+      if (historyDate(entry) !== donorProfileEditingDate) return entry;
+      const rid = entryRequestId(entry);
+      if (rid) linkedEditReqId = rid;
+      return rid ? { date: dateVal, location: donorProfileLocationInput.value.trim(), requestId: rid }
+                 : { date: dateVal, location: donorProfileLocationInput.value.trim() };
+    });
+    if (linkedEditReqId && dateVal !== donorProfileEditingDate && !requestsOnline()) return;
   } else {
-    newHistory = [...history, { date: dateVal, location: donorProfileLocationInput.value.trim() }];
+    newHistory = [...history, { date: dateVal, location, requestId: req.id }];
   }
 
   const sorted = [...newHistory].sort((a, b) => historyDate(b).localeCompare(historyDate(a)));
@@ -5790,11 +6106,23 @@ donorProfileAddRecordBtn.addEventListener("click", () => {
     lastDonateDate: historyDate(sorted[0])
   };
 
-  queueDonorAction("update", updatedDonor);
-  syncDonorCard(updatedDonor); // updates the donor's ONE card (never creates a second one)
-  showToast(isConnected ? ("Existing donor updated — " + (updatedDonor.donorNo || "") + " · total donations: " + newHistory.length) : "Saved offline — will sync when online");
-  closeAddRecordForm();
-  renderDonorProfile();
+  const commit = () => {
+    queueDonorAction("update", updatedDonor);
+    syncDonorCard(updatedDonor); // updates the donor's ONE card (never creates a second one)
+    showToast(isConnected ? ("Existing donor updated — " + (updatedDonor.donorNo || "") + " · total donations: " + newHistory.length) : "Saved offline — will sync when online");
+    closeAddRecordForm();
+    renderDonorProfile();
+  };
+
+  // The Blood Request is updated first; the donor record is saved only if that worked.
+  donorProfileAddRecordBtn.disabled = true;
+  let job;
+  if (!isEditing) job = applyDonationToRequest(req, donor, dateVal);
+  else if (linkedEditReqId && dateVal !== donorProfileEditingDate) job = syncRequestDonationDate(linkedEditReqId, donor, dateVal);
+  else job = Promise.resolve();
+  job.then(commit)
+    .catch(err => reqWriteError(err, "Blood Request আপডেট করা যায়নি, আবার চেষ্টা করুন"))
+    .then(() => { donorProfileAddRecordBtn.disabled = false; });
 });
 
 donorProfileTimelineEl.addEventListener("click", e => {
@@ -5812,6 +6140,9 @@ donorProfileTimelineEl.addEventListener("click", e => {
   if (!confirm("Remove this donation record?")) return;
 
   const dateVal = btn.getAttribute("data-date");
+  const removedEntry = (Array.isArray(donor.donationHistory) ? donor.donationHistory : []).find(entry => historyDate(entry) === dateVal);
+  const removedReqId = entryRequestId(removedEntry);
+  if (removedReqId && !requestsOnline()) return; // the linked request must be re-opened too
   const history = (Array.isArray(donor.donationHistory) ? donor.donationHistory : []).filter(entry => historyDate(entry) !== dateVal);
   const sorted = [...history].sort((a, b) => historyDate(b).localeCompare(historyDate(a)));
   const updatedDonor = {
@@ -5827,14 +6158,22 @@ donorProfileTimelineEl.addEventListener("click", e => {
     lastDonateDate: history.length ? historyDate(sorted[0]) : ""
   };
 
-  if (donorProfileEditingDate === dateVal) closeAddRecordForm();
-  queueDonorAction("update", updatedDonor);
-  // Also remove the matching public "donation certificate" entry (if
-  // any) so nothing is left behind in landingPage/donationRecords —
-  // this donation's record no longer exists anywhere.
-  syncDonorCard(updatedDonor); // total goes down; the card is removed only when 0 donations remain
-  showToast("Donation record removed — total donations: " + history.length);
-  renderDonorProfile();
+  const finishRemove = () => {
+    if (donorProfileEditingDate === dateVal) closeAddRecordForm();
+    queueDonorAction("update", updatedDonor);
+    // Also remove the matching public "donation certificate" entry (if
+    // any) so nothing is left behind in landingPage/donationRecords —
+    // this donation's record no longer exists anywhere.
+    syncDonorCard(updatedDonor); // total goes down; the card is removed only when 0 donations remain
+    showToast("Donation record removed — total donations: " + history.length);
+    renderDonorProfile();
+  };
+  if (removedReqId) {
+    reopenRequestForRecord(removedReqId, donor).then(finishRemove)
+      .catch(err => reqWriteError(err, "Blood Request আবার Active করা যায়নি, আবার চেষ্টা করুন"));
+  } else {
+    finishRemove();
+  }
 });
 
 closeDonorProfileModalBtn.addEventListener("click", () => closeModal(donorProfileModalOverlay));
@@ -6321,6 +6660,7 @@ bulkClearBtn.addEventListener("click", () => {
 bulkDeleteBtn.addEventListener("click", () => {
   const count = selectedDonorIds.size;
   if (!count) return;
+  if (!canDeleteDonors) { requireDeleteAccess("bulk delete (" + count + ")"); return; }
   if (!confirm(`Delete ${count} selected donor(s)? This cannot be undone.`)) return;
   Array.from(selectedDonorIds).forEach(id => queueDeleteAction(id));
   showToast(count + " donor(s) deleted");
@@ -6541,11 +6881,13 @@ function setupFirebase() {
        only downloads that one record — not the entire donors list again
        on every change, for every visitor with this page open. */
     let donorsMap = {};
+    donorsServerMap = donorsMap;
     let donorsRenderTimeout = null;
     function scheduleDonorsUpdate() {
       setCachedDonors(firebaseDonors);
       clearTimeout(donorsRenderTimeout);
       donorsRenderTimeout = setTimeout(renderDonors, 60);
+      syncSiteStats();                      // সার্ভার-তালিকা বদলালেই সারাংশ মেলানো (প্রথম লোডের আগে নিজে থেকেই থামে)
     }
     donorsRef.on("child_added", snapshot => {
       donorsMap[snapshot.key] = { ...snapshot.val(), id: snapshot.key };
@@ -6573,14 +6915,10 @@ function setupFirebase() {
       backfillDonorNos().then(() => setTimeout(consolidateDonorCards, 1500));
     }, 1500)).catch(() => {});
 
-    // One-time backfill: if siteStats/donorCount has never been written
-    // (e.g. right after this update is deployed), compute it once from
-    // the list this page just loaded so index.html has real numbers
-    // immediately, instead of waiting for the next donor edit.
-    siteStatsRef.child("donorCount").once("value").then(snap => {
-      if (snap.exists()) return;
-      setTimeout(syncSiteStats, 1500);
-    }).catch(() => {});
+    // সার্ভার থেকে পূর্ণ তালিকা আসার পর: সংরক্ষিত সারাংশের সাথে মিলিয়ে দেখা, না মিললে ঠিক করে লেখা।
+    donorsRef.once("value").then(() => readStoredStatsSig().catch(() => ""))
+      .then(sig => { lastStatsSig = sig; donorsServerReady = true; syncSiteStats(); })
+      .catch(() => { donorsServerReady = true; syncSiteStats(); });
 
     settingsRef.on("value", snapshot => {
       const val = snapshot.val();
@@ -6635,7 +6973,8 @@ function setupFirebase() {
         showLogin();
         return;
       }
-      if (!hasAuthFlag()) {              // fresh login: confirm this account is in /admins
+      const freshLogin = !hasAuthFlag();
+      if (freshLogin) {                  // fresh login: confirm this account is in /admins
         try {
           const snap = await Promise.race([
             db.ref("admins/" + user.uid).once("value"),
@@ -6659,6 +6998,10 @@ function setupFirebase() {
       startDataListeners();
       startAdminPresence(user);
       refreshAdminNameInput();
+      if (!window.__bnbAccessLogged) {   // once per page load: who opened the list, from which device
+        window.__bnbAccessLogged = true;
+        logActivity(freshLogin ? "login" : "open", "Donor List", deviceLabel());
+      }
       trySyncQueue();
     });
 
